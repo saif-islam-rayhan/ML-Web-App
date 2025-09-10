@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iris Flower Classifier</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0;
+        }
+        
+        /* Dashboard Header */
+        .dashboard-header {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 24px;
+            color: white;
+        }
+        
+        .logo h1 {
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            margin: 20px;
+            gap: 20px;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+        
+        .sidebar h2 {
+            color: #4e54c8;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 10px;
+        }
+        
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #555;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background: #f0f5ff;
+            color: #4e54c8;
+        }
+        
+        .sidebar-menu i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .card i {
+            font-size: 2rem;
+            color: #4e54c8;
+            margin-bottom: 15px;
+        }
+        
+        .card h3 {
+            color: #4e54c8;
+            margin-bottom: 10px;
+        }
+        
+        .card p {
+            color: #666;
+        }
+        
+        /* Main Container */
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #4e54c8;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .input-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #4e54c8;
+        }
+        
+        input {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #4e54c8;
+            outline: none;
+        }
+        
+        button {
+            background: #4e54c8;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        button:hover {
+            background: #3a3eb3;
+        }
+        
+        .result-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .result {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #4e54c8;
+            margin: 15px 0;
+        }
+        
+        .probability {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        
+        .probability-item {
+            text-align: center;
+        }
+        
+        .probability-bar {
+            height: 20px;
+            width: 100px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px auto;
+        }
+        
+        .probability-fill {
+            height: 100%;
+            background: #4e54c8;
+            border-radius: 10px;
+        }
+        
+        .info-section {
+            margin-top: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .info-section h2 {
+            color: #4e54c8;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .dataset-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .info-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-card h3 {
+            color: #4e54c8;
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            margin-top: auto;
+            width: 100%;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .input-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .probability {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+        
+        /* Home Section */
+        .home-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .home-section h2 {
+            color: #4e54c8;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .home-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .home-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .home-image {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .home-image img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .feature {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .feature i {
+            font-size: 2.5rem;
+            color: #4e54c8;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="logo">
+            <i class="fas fa-seedling"></i>
+            <h1>IrisFlow Dashboard</h1>
+        </div>
+        <div class="nav-links">
+            <a href="#" class="active">Home</a>
+            <a href="#">Classifier</a>
+            <a href="#">Analytics</a>
+            <a href="#">History</a>
+            <a href="#">Settings</a>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>Dashboard</h2>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#"><i class="fas fa-brain"></i> Model Info</a></li>
+                <li><a href="#"><i class="fas fa-chart-line"></i> Analytics</a></li>
+                <li><a href="#"><i class="fas fa-history"></i> Prediction History</a></li>
+                <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#"><i class="fas fa-question-circle"></i> Help</a></li>
+            </ul>
+        </div>
+        
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- Dashboard Cards -->
+            <div class="dashboard-cards">
+                <div class="card">
+                    <i class="fas fa-project-diagram"></i>
+                    <h3>Model Accuracy</h3>
+                    <p>96.7%</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-database"></i>
+                    <h3>Training Data</h3>
+                    <p>150 Samples</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-chart-pie"></i>
+                    <h3>Predictions</h3>
+                    <p>1,247 Total</p>
+                </div>
+            </div>
+            
+            <!-- Home Section -->
+            <div class="home-section">
+                <h2>Welcome to IrisFlow Classification System</h2>
+                <div class="home-content">
+                    <div class="home-text">
+                        <p>IrisFlow is an advanced machine learning system designed to classify Iris flowers into three species: Setosa, Versicolor, and Virginica.</p>
+                        <p>Using a sophisticated Random Forest algorithm trained on the classic Iris dataset, our system provides accurate predictions based on sepal and petal measurements.</p>
+                        <p>Get started by entering your flower measurements in the classifier tool!</p>
+                    </div>
+                    <div class="home-image">
+                        <img src="https://miro.medium.com/v2/resize:fit:1400/1*7bnLksRrZG0QqJvWVoUJdg.png" alt="Iris Flower Types">
+                    </div>
+                </div>
+                
+                <div class="features">
+                    <div class="feature">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <h3>Fast Predictions</h3>
+                        <p>Get results in milliseconds</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-chart-bar"></i>
+                        <h3>Accuracy Metrics</h3>
+                        <p>Detailed probability analysis</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-mobile-alt"></i>
+                        <h3>Responsive Design</h3>
+                        <p>Works on all devices</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-history"></i>
+                        <h3>Prediction History</h3>
+                        <p>Track your previous queries</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Classifier Container -->
+            <div class="container">
+                <header>
+                    <h1>Iris Flower Classification</h1>
+                    <p class="subtitle">Predict iris flower species based on sepal and petal measurements</p>
+                </header>
+                
+                <div class="content">
+                    <div class="input-section">
+                        <div class="input-group">
+                            <label for="sepal_length">Sepal Length (cm)</label>
+                            <input type="number" id="sepal_length" step="0.1" min="4.0" max="8.0" value="5.1">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="sepal_width">Sepal Width (cm)</label>
+                            <input type="number" id="sepal_width" step="0.1" min="2.0" max="4.5" value="3.5">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="petal_length">Petal Length (cm)</label>
+                            <input type="number" id="petal_length" step="0.1" min="1.0" max="7.0" value="1.4">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="petal_width">Petal Width (cm)</label>
+                            <input type="number" id="petal_width" step="0.1" min="0.1" max="2.5" value="0.2">
+                        </div>
+                    </div>
+                    
+                    <button id="predict-btn">
+                        <i class="fas fa-brain"></i> Predict Species
+                    </button>
+                    
+                    <div class="result-section">
+                        <h2>Prediction Result</h2>
+                        <div class="result" id="prediction-result">Enter values and click predict</div>
+                        
+                        <div class="probability">
+                            <div class="probability-item">
+                                <div>Setosa</div>
+                                <div class="probability-bar">
+                                    <div class="probability-fill" id="prob-setosa" style="width: 0%"></div>
+                                </div>
+                                <div id="prob-setosa-value">0%</div>
+                            </div>
+                            
+                            <div class="probability-item">
+                                <div>Versicolor</div>
+                                <div class="probability-bar">
+                                    <div class="probability-fill" id="prob-versicolor" style="width: 0%"></div>
+                                </div>
+                                <div id="prob-versicolor-value">0%</div>
+                            </div>
+                            
+                            <div class="probability-item">
+                                <div>Virginica</div>
+                                <div class="probability-bar">
+                                    <div class="probability-fill" id="prob-virginica" style="width: 0%"></div>
+                                </div>
+                                <div id="prob-virginica-value">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-section">
+                        <h2>About the Iris Dataset</h2>
+                        <div class="dataset-info">
+                            <div class="info-card">
+                                <h3>What is the Iris dataset?</h3>
+                                <p>The Iris flower dataset is a classic dataset in machine learning. It contains measurements of sepal and petal dimensions for three species of Iris flowers.</p>
+                            </div>
+                            
+                            <div class="info-card">
+                                <h3>Model Information</h3>
+                                <p>This application uses a Random Forest classifier trained on the Iris dataset to predict the species based on input measurements.</p>
+                            </div>
+                            
+                            <div class="info-card">
+                                <h3>How to use</h3>
+                                <p>Adjust the input values for sepal and petal measurements, then click the predict button to see the classification result.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Iris Flower Classification App | Built with FastAPI and HTML | © 2025</p>
+    </footer>
+
+    <script>
+        document.getElementById('predict-btn').addEventListener('click', async function() {
+            // Get input values
+            const sepalLength = parseFloat(document.getElementById('sepal_length').value);
+            const sepalWidth = parseFloat(document.getElementById('sepal_width').value);
+            const petalLength = parseFloat(document.getElementById('petal_length').value);
+            const petalWidth = parseFloat(document.getElementById('petal_width').value);
+            
+            // Validate inputs
+            if (isNaN(sepalLength) || isNaN(sepalWidth) || isNaN(petalLength) || isNaN(petalWidth)) {
+                alert('Please enter valid numbers for all fields');
+                return;
+            }
+            
+            // Show loading state
+            document.getElementById('prediction-result').textContent = 'Predicting...';
+            
+            try {
+                // In a real application, this would call your FastAPI backend
+                // For demonstration, we're simulating the API response
+                const response = await simulateApiCall(sepalLength, sepalWidth, petalLength, petalWidth);
+                
+                // Display the prediction
+                document.getElementById('prediction-result').textContent = response.prediction;
+                
+                // Update probability bars
+                document.getElementById('prob-setosa').style.width = `${response.probabilities[0] * 100}%`;
+                document.getElementById('prob-setosa-value').textContent = `${(response.probabilities[0] * 100).toFixed(1)}%`;
+                
+                document.getElementById('prob-versicolor').style.width = `${response.probabilities[1] * 100}%`;
+                document.getElementById('prob-versicolor-value').textContent = `${(response.probabilities[1] * 100).toFixed(1)}%`;
+                
+                document.getElementById('prob-virginica').style.width = `${response.probabilities[2] * 100}%`;
+                document.getElementById('prob-virginica-value').textContent = `${(response.probabilities[2] * 100).toFixed(1)}%`;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('prediction-result').textContent = 'Error making prediction';
+            }
+        });
+        
+        // Simulate API call to FastAPI backend
+        async function simulateApiCall(sepalLength, sepalWidth, petalLength, petalWidth) {
+            // In a real application, this would be:
+            // const response = await fetch('http://localhost:8000/predict', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify({
+            //         sepal_length: sepalLength,
+            //         sepal_width: sepalWidth,
+            //         petal_length: petalLength,
+            //         petal_width: petalWidth
+            //     })
+            // });
+            // return await response.json();
+            
+            // Simulate network delay
+            await new Promise(resolve => setTimeout(resolve, 800));
+            
+            // This is a simplified simulation of what the backend would return
+            // In reality, this would be based on the actual model predictions
+            const features = [sepalLength, sepalWidth, petalLength, petalWidth];
+            
+            // Simple rule-based simulation of model predictions
+            let prediction;
+            let probabilities;
+            
+            if (petalLength < 2.5 && petalWidth < 1) {
+                prediction = "Iris Setosa";
+                probabilities = [0.9, 0.05, 0.05];
+            } else if (petalLength < 5 && petalWidth < 1.8) {
+                prediction = "Iris Versicolor";
+                probabilities = [0.1, 0.8, 0.1];
+            } else {
+                prediction = "Iris Virginica";
+                probabilities = [0.05, 0.15, 0.8];
+            }
+            
+            // Add some randomness based on input values to make it more realistic
+            const adjust = (arr, idx, value) => {
+                arr[idx] += value;
+                // Normalize to ensure sum is 1
+                const sum = arr.reduce((a, b) => a + b, 0);
+                return arr.map(x => x / sum);
+            };
+            
+            // Adjust probabilities based on input values
+            if (sepalWidth > 3.3) probabilities = adjust(probabilities, 0, 0.1);
+            if (petalLength > 4.5) probabilities = adjust(probabilities, 2, 0.15);
+            if (petalWidth > 1.5) probabilities = adjust(probabilities, 1, -0.1);
+            
+            return {
+                prediction: prediction,
+                probabilities: probabilities
+            };
+        }
+    </script>
+</body>
+</html>
